@@ -16,8 +16,160 @@
 	<body>
 		<div class="reveal">
 			<div class="slides">
-				<section>Slide 1</section>
-				<section>Slide 2</section>
+				<section>
+					<h2>Créer une base dans un SGBDR</h2>
+				</section>
+				<section>
+					<h2>MySQL ou PHPMyAdmin</h2>
+				</section>
+				<section>
+					<h2>Création de la base de données</h2>
+					<pre><code class="sql">CREATE DATABASE nom_de_la_base;</code></pre>
+				</section>
+				<section>
+					<h2>Utilisation de la base de données</h2>
+					<pre><code class="sql">USE nom_de_la_base;</code></pre>
+				</section>
+				<section>
+					<section>
+						<h2>Création d'une table</h2>
+						<pre>
+						<code class="sql">
+						CREATE TABLE nom_de_la_table (
+							id INT PRIMARY KEY AUTO_INCREMENT,
+							nom VARCHAR(100) NOT NULL,
+							age INT NOT NULL
+						);
+						</code></pre>
+					</section>
+					<section>
+					<ul>
+						<li>AUTO_INCREMENT : permet d'auto-incrémenter la valeur de la colonne id</li>
+						<li>VARCHAR(100) : type de données pour une chaîne de caractères de longueur maximale 100 bytes (100 caractères)</li>
+						<li>Tous les types de données disponibles dans MySQL : <a href="https://dev.mysql.com/doc/refman/8.4/en/data-types.html">https://dev.mysql.com/doc/refman/8.4/en/data-types.html</a></li>
+					</ul>
+					</section>
+					<section>
+						<h2>Création d'une table avec clé étrangère</h2>
+						<pre>
+						<code class="sql">
+						CREATE TABLE commandes (
+							id INT PRIMARY KEY AUTO_INCREMENT,
+							client_id INT,
+							montant DECIMAL(10, 2) NOT NULL,
+							FOREIGN KEY (client_id) REFERENCES clients(id)
+						);
+						</code></pre>
+					</section>
+				</section>
+				<section>
+					<section>
+						<h2>Action CRUD sur une table</h2>
+					</section>
+					<section>
+						<h2>Insertion de données</h2>
+						<pre><code class="sql">INSERT INTO nom_de_la_table (nom, age) VALUES ('Alice', 30);</code></pre>
+					</section>
+					<section>
+						<h2>Lecture de données</h2>
+						<pre><code class="sql">SELECT * FROM nom_de_la_table;</code></pre>
+					</section>
+					<section>
+						<h2>Mise à jour de données</h2>
+						<pre><code class="sql">UPDATE nom_de_la_table SET age = 31 WHERE nom = 'Alice';</code></pre>
+					</section>
+					<section>
+						<h2>Suppression de données</h2>
+						<pre><code class="sql">DELETE FROM nom_de_la_table WHERE nom = 'Alice';</code></pre>
+					</section>
+				</section>
+				<section>
+					<section>
+						<h2>Exemple de migration avec un script PHP</h2>
+						<pre>
+							<code class="php">
+							&lt;?php
+							$servername = "localhost";
+							$username = "username";
+							$password = "password";
+							$dbname = "nom_de_la_base";
+							// Créer une connexion
+							$conn = new mysqli($servername, $username, $password, $dbname);
+							// Vérifier la connexion
+							if ($conn->connect_error) {
+								die("Connexion échouée: " . $conn->connect_error);
+							}
+							// SQL pour créer une table
+							$sql = "CREATE TABLE nom_de_la_table (
+								id INT PRIMARY KEY AUTO_INCREMENT,
+								nom VARCHAR(100) NOT NULL,
+								age INT NOT NULL
+							)";
+							if ($conn->query($sql) === TRUE) {
+								echo "Table nom_de_la_table créée avec succès";
+							} else {
+								echo "Erreur lors de la création de la table: " . $conn->error;
+							}
+							$conn->close();
+							?&gt;
+							</code>
+						</pre>
+					</section>
+					<section>
+						<h2>Insertion de données fictives avec Faker</h2>
+						<pre>
+							<code class="php">
+							&lt;?php
+							require 'vendor/autoload.php';
+							$faker = Faker\Factory::create();
+							$servername = "localhost";
+							$username = "username";
+							$password = "password";
+							$dbname = "nom_de_la_base";
+							// Créer une connexion
+							$conn = new mysqli($servername, $username, $password, $dbname);
+							// Vérifier la connexion
+							if ($conn->connect_error) {
+								die("Connexion échouée: " . $conn->connect_error);
+							}
+							// Insérer des données fictives
+							for ($i = 0; $i &lt; 100; $i++) {
+								$nom = $faker->name;
+								$age = $faker->numberBetween(18, 80);
+								$sql = "INSERT INTO nom_de_la_table (nom, age) VALUES ('$nom', $age)";
+								$conn->query($sql);
+							}
+							$conn->close();
+							?&gt;
+							</code>
+						</pre>
+					</section>
+				</section>
+				<section>
+					<section>
+						<h2>Création d'utilisateur</h2>
+						<pre><code class="sql">CREATE USER 'utilisateur'@'localhost' IDENTIFIED BY 'mot_de_passe';</code></pre>
+					</section>
+
+					<section>
+						<h2>Permissions en lecture seule</h2>
+						<pre>
+							<code class="sql">
+							GRANT SELECT ON nom_de_la_base.* TO 'utilisateur'@'localhost';
+							FLUSH PRIVILEGES;
+							</code>
+						</pre>
+						<p>FLUSH PRIVILEGES permet de recharger les tables de privilèges, afin que les changements prennent effet immédiatement.</p>
+					</section>
+					<section>
+						<h2>Permissions en écriture</h2>
+						<pre><code class="sql">GRANT SELECT, INSERT, UPDATE, DELETE ON nom_de_la_base.* TO 'utilisateur'@'localhost';</code></pre>
+					</section>
+					<section>
+						<h2>Permissions d'administration</h2>
+						<pre><code class="sql">GRANT ALL PRIVILEGES ON *.* TO 'utilisateur'@'localhost' WITH GRANT OPTION;</code></pre>
+					</section>
+				</section>
 			</div>
 		</div>
 
